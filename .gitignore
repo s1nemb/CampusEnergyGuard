@@ -42,3 +42,6 @@ Thumbs.db
 HACKATHON_AGENT_RULES.md
 Hackathon_Ekip_Kilavuzu.pdf
 *.zip
+
+# local video production files
+video-assets/

@@ -66,6 +66,7 @@ const MESSAGES = {
     'land.room': 'Room',
     'land.people': 'people (example)',
     'land.watch': 'WATCH IT HAPPEN',
+    'land.demoNote': 'Screen recording of the simulated prototype. All data is simulated.',
     'land.floorTitle': 'One floor at a time',
     'land.floorText':
       'When people leave, a floor does not just go dark. It warns first, then reduces, and only then switches off. Anyone still working can press Stay.',
@@ -183,6 +184,7 @@ const MESSAGES = {
     'land.room': 'Oda',
     'land.people': 'kişi (örnek)',
     'land.watch': 'OLUŞUNU İZLEYİN',
+    'land.demoNote': 'Simüle prototipin ekran kaydı. Tüm veriler simülasyondur.',
     'land.floorTitle': 'Her seferinde bir kat',
     'land.floorText':
       'İnsanlar ayrılınca kat birden kararmaz. Önce uyarır, sonra azaltır, en sonunda kapatır. Hâlâ çalışan biri Kal tuşuna basabilir.',
