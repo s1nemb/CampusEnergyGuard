@@ -256,9 +256,9 @@ function stored() {
   }
 }
 
+// English is the default for everyone; Turkish is opt-in through the language toggle.
 function detect() {
-  if (typeof navigator === 'undefined') return 'en'
-  return (navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en'
+  return 'en'
 }
 
 function current() {
