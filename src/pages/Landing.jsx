@@ -18,20 +18,6 @@ const FEATURE_ICONS = [
   <path key="f3" d="M4 20V10M10 20V4M16 20v-7M22 20H2" strokeLinecap="round" />,
 ]
 
-const SAMPLE_STAGES = [
-  { stage: 'Normal', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-1 dark:ring-emerald-500/30', dot: 'bg-emerald-500 dark:bg-emerald-400' },
-  { stage: 'Warning', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-1 dark:ring-amber-500/30', dot: 'bg-amber-500 dark:bg-amber-400' },
-  { stage: 'Reduced', cls: 'bg-orange-100 text-orange-800 dark:bg-orange-500/15 dark:text-orange-300 dark:ring-1 dark:ring-orange-500/30', dot: 'bg-orange-500 dark:bg-orange-400' },
-  { stage: 'Off', cls: 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:ring-1 dark:ring-slate-700', dot: 'bg-slate-500' },
-]
-// Made-up example rooms. offset shifts where each room is in the looping demo.
-const SAMPLE_ROOMS = [
-  { name: 'A', offset: 0 },
-  { name: 'B', offset: 1 },
-  { name: 'C', offset: 2 },
-  { name: 'D', offset: 3 },
-]
-
 const ANIMATION_CSS = `
 @keyframes ceg-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-14px) } }
 @keyframes ceg-pulse { 0%,100% { opacity: .55 } 50% { opacity: 1 } }
@@ -249,69 +235,47 @@ function IsoBuilding() {
 }
 
 function PreviewMock() {
-  const { t } = useLang()
-  const [tick, setTick] = useState(0)
-  const [tilt, setTilt] = useState({ x: 8, y: -8 })
+  const { t, lang } = useLang()
+  const { theme } = useTheme()
+  const ref = useRef(null)
+  const key = `${lang}-${theme}`
+  const base = import.meta.env.BASE_URL + 'video/'
+  const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-  // Loops the example rooms through the four stages every 2 seconds.
+  // Play only while on screen.
   useEffect(() => {
-    const id = setInterval(() => setTick((t) => t + 1), 2000)
-    return () => clearInterval(id)
-  }, [])
-
-  const onMove = (e) => {
-    const r = e.currentTarget.getBoundingClientRect()
-    const px = (e.clientX - r.left) / r.width - 0.5
-    const py = (e.clientY - r.top) / r.height - 0.5
-    setTilt({ x: 8 - py * 10, y: -8 + px * 14 })
-  }
+    const v = ref.current
+    if (!v || reduce) return undefined
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause() }, { threshold: 0.25 })
+    io.observe(v)
+    return () => io.disconnect()
+  }, [key, reduce])
 
   return (
-    <div
-      className="mx-auto w-full max-w-3xl"
-      style={{ perspective: '1200px' }}
-      onMouseMove={onMove}
-      onMouseLeave={() => setTilt({ x: 8, y: -8 })}
-    >
-      <div
-        className="ceg-tilt overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 shadow-2xl shadow-emerald-900/10 dark:shadow-black/50"
-        style={{ transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` }}
-      >
-        <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/80 px-4 py-2.5">
-          <span className="h-3 w-3 rounded-full bg-red-400 dark:bg-red-400/90" aria-hidden="true" />
-          <span className="h-3 w-3 rounded-full bg-amber-400 dark:bg-amber-400/90" aria-hidden="true" />
-          <span className="h-3 w-3 rounded-full bg-emerald-400 dark:bg-emerald-400/90" aria-hidden="true" />
-          <span className="mx-auto text-xs text-slate-500 dark:text-slate-400">{t('land.previewTitle')}</span>
-          <SimulatedBadge />
+    <div className="relative mx-auto w-full max-w-4xl">
+      <div className="pointer-events-none absolute -inset-x-8 -inset-y-6 -z-10 rounded-[3rem] bg-emerald-300/25 blur-3xl dark:bg-emerald-500/10" aria-hidden="true" />
+      <div className="rounded-[1.75rem] border border-white/80 bg-white/70 p-2.5 shadow-2xl shadow-emerald-900/10 ring-1 ring-slate-200/80 backdrop-blur dark:border-slate-700/60 dark:bg-slate-900/70 dark:shadow-black/50 dark:ring-slate-800 sm:p-3.5">
+        <div className="flex items-center gap-2 px-3 pb-3 pt-1.5">
+          <span className="h-3 w-3 rounded-full bg-red-400" aria-hidden="true" />
+          <span className="h-3 w-3 rounded-full bg-amber-400" aria-hidden="true" />
+          <span className="h-3 w-3 rounded-full bg-emerald-400" aria-hidden="true" />
+          <span className="mx-auto text-xs text-slate-500 dark:text-slate-400">campus-energy-guard.vercel.app</span>
+          <span className="w-12" aria-hidden="true" />
         </div>
-        <div className="grid gap-3 p-4 sm:grid-cols-2">
-          {SAMPLE_ROOMS.map((r) => {
-            const s = SAMPLE_STAGES[(tick + r.offset) % SAMPLE_STAGES.length]
-            const occupied = s.stage === 'Normal'
-            return (
-              <div
-                key={r.name}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 dark:bg-slate-950/60 p-3"
-                style={{ transform: 'translateZ(24px)' }}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{t('land.room')} {r.name}</span>
-                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors duration-500 ${s.cls}`}>
-                    <span className={`h-2 w-2 rounded-full ${s.dot} ${s.stage === 'Warning' ? 'ceg-pulse' : ''}`} aria-hidden="true" />
-                    {t(`stage.${s.stage}`)}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  {occupied ? 12 : 0} {t('land.people')}
-                </p>
-              </div>
-            )
-          })}
-        </div>
-        <p className="border-t border-slate-100 dark:border-slate-800 px-4 py-2 text-center text-[11px] text-slate-500 dark:text-slate-400">
-          {t('land.previewNote')}
-        </p>
+        <video
+          key={key}
+          ref={ref}
+          className="block aspect-video w-full rounded-xl border border-slate-200 bg-white object-cover dark:border-slate-700 dark:bg-slate-950"
+          src={`${base}demo-${key}.mp4`}
+          poster={`${base}demo-poster-${key}.jpg`}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-label={t('land.demoNote')}
+        />
       </div>
+      <p className="mt-5 text-center text-xs text-slate-500 dark:text-slate-400">{t('land.demoNote')}</p>
     </div>
   )
 }
@@ -435,22 +399,22 @@ export default function Landing({ onEnter }) {
           </div>
         </section></Reveal>
 
-        <Reveal><section id="how-it-works" className="bg-slate-900 dark:border-y dark:border-slate-800/80 dark:bg-slate-900/70 px-4 py-16 text-white">
+        <Reveal><section id="how-it-works" className="px-4 py-16 text-slate-900 dark:text-white">
           <div className="mx-auto max-w-5xl">
-            <p className="text-center text-xs font-bold tracking-[0.18em] text-emerald-300 dark:text-emerald-400">{t('land.howTag')}</p>
+            <p className="text-center text-xs font-bold tracking-[0.18em] text-emerald-700 dark:text-emerald-400">{t('land.howTag')}</p>
             <h2 className="mt-2 text-center font-serif text-3xl font-bold">{t('land.howTitle')}</h2>
             <ol className="mt-8 grid gap-4 md:grid-cols-3">
               {t('land.steps').map((s, i) => (
-                <li key={s.title} className="rounded-2xl border border-white/10 bg-white/5 dark:border-slate-800 dark:bg-slate-950/60 p-6">
-                  <span className="grid h-8 w-8 place-items-center rounded-full bg-emerald-500 text-sm font-bold text-slate-900 dark:text-slate-950">
+                <li key={s.title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-emerald-500 text-sm font-bold text-white dark:text-slate-950">
                     {i + 1}
                   </span>
-                  <h3 className="mt-3 text-lg font-semibold dark:font-semibold dark:text-slate-100">{s.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-300">{s.text}</p>
+                  <h3 className="mt-3 text-lg font-semibold text-slate-900 dark:font-semibold dark:text-slate-100">{s.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{s.text}</p>
                 </li>
               ))}
             </ol>
-            <p className="mt-6 text-center text-xs text-slate-400">
+            <p className="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
               {t('land.timing')}
             </p>
           </div>
